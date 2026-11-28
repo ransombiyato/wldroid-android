@@ -34,7 +34,7 @@ jobs:
           key: gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: gradle-
       - name: Build
-        run: ./gradlew assembleDebug -PskipCompositor=true -PskipProot=true -PskipVirgl=true -PskipShims=true
+        run: ./gradlew assembleDebug
 
   unit-tests:
     runs-on: ubuntu-latest
@@ -59,7 +59,7 @@ jobs:
           key: gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: gradle-
       - name: Run unit tests
-        run: ./gradlew test -PskipCompositor=true -PskipProot=true -PskipVirgl=true -PskipShims=true
+        run: ./gradlew test
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
@@ -186,7 +186,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot-load -no-snapshot-save
           disable-animations: true
-          script: ./gradlew connectedAndroidTest -PskipCompositor=true -PskipProot=true -PskipVirgl=true -PskipShims=true
+          script: ./gradlew connectedAndroidTest
       - name: Upload instrumented test results
         if: always()
         uses: actions/upload-artifact@v4
