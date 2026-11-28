@@ -129,3 +129,44 @@ jobs:
           name: shims-arm64
           path: shims/build/outputs/native/**/*.so
           if-no-files-found: error
+
+  assemble-apk:
+    runs-on: ubuntu-latest
+    needs: [compositor-arm64, virgl-arm64, proot-arm64, shims-arm64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-arm64'
+          path: native-artifacts
+      - name: Install all native runtime components
+        run: |
+          mkdir -p compositor/src/main/jniLibs/arm64-v8a
+          mkdir -p proot/src/main/jniLibs/arm64-v8a
+          mkdir -p virgl/src/main/jniLibs/arm64-v8a
+          mkdir -p shims/build/outputs/native
+
+          cp native-artifacts/compositor-arm64/*.so compositor/src/main/jniLibs/arm64-v8a/
+          cp native-artifacts/proot-arm64/*.so proot/src/main/jniLibs/arm64-v8a/
+
+          cp "$(find native-artifacts/virgl-arm64 -name virgl_test_server -type f | head -1)" \
+            virgl/src/main/jniLibs/arm64-v8a/libvirgl-test-server.so
+
+          cp -R native-artifacts/shims-arm64/. shims/build/outputs/native/
+
+          echo "=== Installed runtime files ==="
+          find compositor/src/main/jniLibs proot/src/main/jniLibs virgl/src/main/jniLibs shims/build/outputs/native -type f
+      - name: Assemble complete debug APK
+        run: ./gradlew :testapp:assembleDebug -PskipCompositor=true -PskipProot=true -PskipVirgl=true -PskipShims=true
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wldroid-debug-apk
+          path: testapp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
