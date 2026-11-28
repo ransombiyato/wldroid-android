@@ -126,3 +126,20 @@ jobs:
           name: proot-arm64
           path: proot/src/main/jniLibs/arm64-v8a/*.so
           if-no-files-found: error
+
+  shims-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install ARM64 cross compiler
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu make
+      - name: Build all runtime shims
+        run: bash shims/docker/build-all.sh
+      - name: Upload shim libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: shims-arm64
+          path: shims/build/outputs/native/**/*.so
+          if-no-files-found: error
