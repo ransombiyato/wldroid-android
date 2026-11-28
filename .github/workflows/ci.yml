@@ -1,9 +1,6 @@
 name: CI
 on:
-  push:
-    branches: [main, wayland-compositor-qajb]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}

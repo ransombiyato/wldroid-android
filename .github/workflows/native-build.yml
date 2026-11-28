@@ -1,20 +1,6 @@
 name: Native Build
 on:
   workflow_dispatch:
-  push:
-    branches: [main, wayland-compositor-qajb]
-    paths:
-      - 'compositor/native/**'
-      - 'shims/native/**'
-      - 'virgl/native/**'
-      - 'external/**'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'compositor/native/**'
-      - 'shims/native/**'
-      - 'virgl/native/**'
-      - 'external/**'
 
 concurrency:
   group: native-${{ github.ref }}

@@ -1,7 +1,6 @@
 name: Snapshot Publish
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: snapshot-${{ github.ref }}
